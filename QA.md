@@ -20,7 +20,7 @@ make build-macos                                            # ビルド (ログ�
 pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 ```
 
-- QA 終了時は必ず `pkill -x Tatami` 後に `open /Applications/Tatami.app` で普段使いの Release 版へ戻す
+- owner が使っている Mac で実行した時は、QA 終了時に必ず `pkill -x Tatami` 後に `open /Applications/Tatami.app` で普段使いの Release 版へ戻す
 - owner が使っている Mac で実行する時は夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない (リポジトリ CLAUDE.md「タスクの進め方」)
 
 ## ログイン方法
@@ -31,7 +31,7 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 
 - macOS アプリのため mobile-mcp / maestro は使わない。osascript (System Events のキー送信) + `screencapture -R<x,y,w,h>` (ウィンドウ領域の切り出し) で操作・撮影し、スクリーンショットは gh-r2-image でアップロードして QA.md に記録する
 - ウィンドウ領域は `tell application "System Events" to tell process "Tatami" to get position/size of front window` で取得する
-- prefix はユーザーの実運用 conf (`~/.config/tatami/tatami.conf`) の `C-t` を前提にする
+- prefix は、owner が使っている Mac ではユーザーの実運用 conf (`~/.config/tatami/tatami.conf`) の `C-t` を前提にする。conf の無い Mac (simtunnel の runner 等) では既定の `C-b` になる
 
 ### 再現が難しい操作の手順
 
