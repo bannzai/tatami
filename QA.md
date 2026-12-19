@@ -54,7 +54,7 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 ### System Events の keystroke が届かなくなることがある (2026-09-02)
 
 - 事象: `tell application "System Events" to keystroke ...` を送っても Tatami に文字が入らない状態になる。Tatami は frontmost で、`click` (CGEvent のマウスイベント) と AX 参照は効くのに、文字入力だけが入らない。Secure Input も IME も無効で、原因は特定できていない
-- 対処: CGEvent のキーコード送出に切り替える。`tmp/qa/keys.swift` を `swiftc -O tmp/qa/keys.swift -o tmp/qa/keys` でビルドし、`keys type <文字列>` (US 配列の仮想キーコードで送る) / `keys code <キーコード> [cmd|ctrl|shift|opt]` を使う。prefix は `keys code 17 ctrl` → delay → 後続キー
+- 対処: CGEvent のキーコード送出に切り替える。`tmp/qa/keys.swift` を `swiftc -O tmp/qa/keys.swift -o tmp/qa/keys` でビルドし、`keys type <文字列>` (US 配列の仮想キーコードで送る) / `keys code <キーコード> [cmd|ctrl|shift|opt]` を使う。prefix は `C-t` なら `keys code 17 ctrl`、既定の `C-b` なら `keys code 11 ctrl` → delay → 後続キー
 - `keys text` (CGEvent の `keyboardSetUnicodeString` 方式) はアドレスバーに届かないことがあるため、`keys type` (キーコード方式) を使う
 
 ### アドレスバーへの入力中に activate してはいけない (2026-09-02)
