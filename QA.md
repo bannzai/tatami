@@ -9,7 +9,8 @@ last_verified_at: 2026-09-02
 
 ## 対象環境
 
-- ローカルの macOS (作者機)。Debug ビルドの `tmp/DerivedData/Build/Products/Debug/Tatami.app` を対象にする
+- どの Mac で実行するかは AGENTS.md の「検証方法」(ユーザー設定) に従う。Debug ビルドの `tmp/DerivedData/Build/Products/Debug/Tatami.app` を対象にする
+- 下の「起動方法」「動作確認手段」「実行ナレッジ」の `open`・osascript・`screencapture` を使う手順は、GUI セッションのある Mac を使う時のもの。simtunnel を使う時の起動・操作・撮影は `/macos-simtunnel` skill の手順に従う
 - バックエンドを持たないアプリのため環境の切り替えは無い。確認に使う外部サイトは example.com / example.org / httpbin.org / badssl.com などの中立サイトに限る (ユーザーの実アカウント・実セッションの内容をスクリーンショットに写さない)
 - 検索語の解決 (検索エンジンで開く挙動) の確認に限り、固定の技術的な検索語 (例: `tmux split pane`) を既定の検索エンジンへ送ってよい (ユーザーの実閲覧内容や個人情報を含む語は送らない)
 
@@ -20,8 +21,8 @@ make build-macos                                            # ビルド (ログ�
 pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 ```
 
-- QA 終了時は必ず `pkill -x Tatami` 後に `open /Applications/Tatami.app` で普段使いの Release 版へ戻す
-- 夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない (リポジトリ CLAUDE.md「タスクの進め方」)
+- owner が使っている Mac で実行した時は、QA 終了時に必ず `pkill -x Tatami` 後に `open /Applications/Tatami.app` で普段使いの Release 版へ戻す
+- owner が使っている Mac で実行する時は夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない
 
 ## ログイン方法
 
@@ -31,14 +32,14 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 
 - macOS アプリのため mobile-mcp / maestro は使わない。osascript (System Events のキー送信) + `screencapture -R<x,y,w,h>` (ウィンドウ領域の切り出し) で操作・撮影し、スクリーンショットは gh-r2-image でアップロードして QA.md に記録する
 - ウィンドウ領域は `tell application "System Events" to tell process "Tatami" to get position/size of front window` で取得する
-- prefix はユーザーの実運用 conf (`~/.config/tatami/tatami.conf`) の `C-t` を前提にする
+- prefix は、owner が使っている Mac ではユーザーの実運用 conf (`~/.config/tatami/tatami.conf`) の `C-t` を前提にする。conf の無い Mac (simtunnel の runner 等) では既定の `C-b` になる
 
 ### 再現が難しい操作の手順
 
-- ペイン分割: `keystroke "t" using control down` → delay 0.4 → `keystroke "\""` (上下) / `keystroke "%"` (左右)
+- ペイン分割: prefix (`C-t` なら `keystroke "t" using control down`、既定の `C-b` なら `keystroke "b" using control down`) → delay 0.4 → `keystroke "\""` (上下) / `keystroke "%"` (左右)
 - ウィンドウ選択: prefix → 数字キー。status line の `*` が現在ウィンドウ
 - 再読み込みが起きたかの判定: https://httpbin.org/uuid を開き、表示される UUID が変わるかを見る
-- ユーザーの実 conf を書き換えずに設定を試す: 一時ファイルに設定を書き、`prefix + :` → `:source-file <絶対パス>` で重ねて適用する。引数なしの `:source-file` で既定の `~/.config/tatami/tatami.conf` から読み直して元に戻す
+- ユーザーの実 conf を書き換えずに設定を試す: 一時ファイルに設定を書き、`prefix + :` → `:source-file <絶対パス>` で重ねて適用する。引数なしの `:source-file` で既定の `~/.config/tatami/tatami.conf` から読み直して元に戻す。conf の無い Mac では引数なしの `:source-file` は現在の設定を維持して元に戻らないため、アプリを再起動して既定値に戻す
 - httpbin.org の応答 (`/get` 等) には `"origin"` としてグローバル IP が載る。撮影範囲をその行の手前までに切る (`screencapture -R<x>,<y>,<w>,<h>` の h を縮める)
 - Web ページ内のリンク・要素のクリック: osascript の `click at {x, y}` は AX アクションのため WKWebView に効かない。CGEvent (`mouseMoved` → `leftMouseDown` → `leftMouseUp`) を送る小さな Swift コマンドを `swiftc` でビルドして使う
 - `target=_blank` などページを用意して確かめる項目: `python3 -m http.server <ポート>` でローカルに立て、`localhost:<ポート>/<ファイル>` で開く。`data:` URL はアドレスバーの解決 (`AddressInput.resolve`) で URL 扱いにならないため使えない
@@ -54,7 +55,7 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 ### System Events の keystroke が届かなくなることがある (2026-09-02)
 
 - 事象: `tell application "System Events" to keystroke ...` を送っても Tatami に文字が入らない状態になる。Tatami は frontmost で、`click` (CGEvent のマウスイベント) と AX 参照は効くのに、文字入力だけが入らない。Secure Input も IME も無効で、原因は特定できていない
-- 対処: CGEvent のキーコード送出に切り替える。`tmp/qa/keys.swift` を `swiftc -O tmp/qa/keys.swift -o tmp/qa/keys` でビルドし、`keys type <文字列>` (US 配列の仮想キーコードで送る) / `keys code <キーコード> [cmd|ctrl|shift|opt]` を使う。prefix は `keys code 17 ctrl` → delay → 後続キー
+- 対処: CGEvent のキーコード送出に切り替える。`tmp/qa/keys.swift` を `swiftc -O tmp/qa/keys.swift -o tmp/qa/keys` でビルドし、`keys type <文字列>` (US 配列の仮想キーコードで送る) / `keys code <キーコード> [cmd|ctrl|shift|opt]` を使う。prefix は `C-t` なら `keys code 17 ctrl`、既定の `C-b` なら `keys code 11 ctrl` → delay → 後続キー
 - `keys text` (CGEvent の `keyboardSetUnicodeString` 方式) はアドレスバーに届かないことがあるため、`keys type` (キーコード方式) を使う
 
 ### アドレスバーへの入力中に activate してはいけない (2026-09-02)
