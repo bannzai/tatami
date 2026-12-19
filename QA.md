@@ -9,7 +9,7 @@ last_verified_at: 2026-09-02
 
 ## 対象環境
 
-- ローカルの macOS (作者機)。Debug ビルドの `tmp/DerivedData/Build/Products/Debug/Tatami.app` を対象にする
+- どの Mac で実行するかは AGENTS.md の「検証方法」(ユーザー設定) に従う。Debug ビルドの `tmp/DerivedData/Build/Products/Debug/Tatami.app` を対象にする
 - バックエンドを持たないアプリのため環境の切り替えは無い。確認に使う外部サイトは example.com / example.org / httpbin.org / badssl.com などの中立サイトに限る (ユーザーの実アカウント・実セッションの内容をスクリーンショットに写さない)
 - 検索語の解決 (検索エンジンで開く挙動) の確認に限り、固定の技術的な検索語 (例: `tmux split pane`) を既定の検索エンジンへ送ってよい (ユーザーの実閲覧内容や個人情報を含む語は送らない)
 
@@ -21,7 +21,7 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 ```
 
 - QA 終了時は必ず `pkill -x Tatami` 後に `open /Applications/Tatami.app` で普段使いの Release 版へ戻す
-- 夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない (リポジトリ CLAUDE.md「タスクの進め方」)
+- owner が使っている Mac で実行する時は夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない (リポジトリ CLAUDE.md「タスクの進め方」)
 
 ## ログイン方法
 
