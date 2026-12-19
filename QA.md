@@ -35,7 +35,7 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 
 ### 再現が難しい操作の手順
 
-- ペイン分割: `keystroke "t" using control down` → delay 0.4 → `keystroke "\""` (上下) / `keystroke "%"` (左右)
+- ペイン分割: prefix (`C-t` なら `keystroke "t" using control down`、既定の `C-b` なら `keystroke "b" using control down`) → delay 0.4 → `keystroke "\""` (上下) / `keystroke "%"` (左右)
 - ウィンドウ選択: prefix → 数字キー。status line の `*` が現在ウィンドウ
 - 再読み込みが起きたかの判定: https://httpbin.org/uuid を開き、表示される UUID が変わるかを見る
 - ユーザーの実 conf を書き換えずに設定を試す: 一時ファイルに設定を書き、`prefix + :` → `:source-file <絶対パス>` で重ねて適用する。引数なしの `:source-file` で既定の `~/.config/tatami/tatami.conf` から読み直して元に戻す
