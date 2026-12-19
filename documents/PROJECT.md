@@ -85,7 +85,7 @@ prefix の既定は tmux と同じ `Ctrl+b`。すべて `tatami.conf` で変更�
 - macOS 26 以上専用 (作者の環境と GitHub Actions の `macos-26` runner に合わせる)
 - バックエンド・DB・Analytics を持たない。データはすべて端末内 (ローカルファイル)。詳細は [ADR 0002](adr/0002-local-only-no-backend.md)
 - `Tatami.xcodeproj` を構成の唯一の正とし、XcodeGen は使わない ([ADR 0003](adr/0003-manage-xcode-project-directly.md))
-- ビルド・テスト・動作確認の実行場所はユーザー設定に従う (入口は AGENTS.md の「検証方法」)。public リポジトリのため、GitHub Actions の macOS runner 上の simtunnel (`/macos-simtunnel` skill) を無料で使える。owner が普段使いする版は `make macos` で `/Applications/Tatami.app` に配置する
+- ビルド・テスト・動作確認の実行場所はユーザー設定に従う (入口は AGENTS.md の「検証方法」)。public リポジトリのため、GitHub Actions の macOS runner 上の simtunnel (`/macos-simtunnel` skill) を無料で使える
 
 ## やらないこと
 

@@ -22,7 +22,7 @@ pkill -x Tatami; open tmp/DerivedData/Build/Products/Debug/Tatami.app
 ```
 
 - owner が使っている Mac で実行した時は、QA 終了時に必ず `pkill -x Tatami` 後に `open /Applications/Tatami.app` で普段使いの Release 版へ戻す
-- owner が使っている Mac で実行する時は夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない (リポジトリ CLAUDE.md「タスクの進め方」)
+- owner が使っている Mac で実行する時は夜間 (0:30〜7:00) に実行する。日中はユーザーが画面を使っているため GUI を奪わない
 
 ## ログイン方法
 
